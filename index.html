@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACKROADS VIGILANTE</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    #game-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      image-rendering: pixelated;
+      cursor: none;
+    }
+
+    /* ── OVERWORLD ─────────────────────────────────────────── */
+    #overworld-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none;
+    }
+
+    /* ── MENU ──────────────────────────────────────────────── */
+    #menu-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      background: radial-gradient(ellipse at center, #1a0800 0%, #000 100%);
+    }
+
+    #menu-overlay h1 {
+      color: #FF4400;
+      font-size: clamp(28px, 6vw, 64px);
+      text-shadow: 0 0 20px #FF4400, 4px 4px 0 #800;
+      letter-spacing: 4px;
+      text-align: center;
+    }
+
+    #menu-overlay .tagline {
+      color: #CC8800;
+      font-size: clamp(12px, 2vw, 18px);
+      text-align: center;
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    #menu-overlay .press-start {
+      color: #FFF;
+      font-size: clamp(14px, 2.5vw, 22px);
+      animation: blink 1s step-end infinite;
+    }
+
+    .menu-controls {
+      color: #888;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── HUD ────────────────────────────────────────────────── */
+    #hud {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      display: none;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px;
+      pointer-events: none;
+    }
+
+    #crosshair::before, #crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.8);
+    }
+
+    #crosshair::before {
+      width: 2px; height: 10px;
+      top: 5px; left: 9px;
+    }
+
+    #crosshair::after {
+      width: 10px; height: 2px;
+      top: 9px; left: 5px;
+    }
+
+    #objectives {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: rgba(0,0,0,0.75);
+      border-left: 3px solid #FF6600;
+      padding: 8px 14px;
+      color: #FFF;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    #objectives .obj-title {
+      color: #FF6600;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .obj-item { color: #CCC; }
+    .obj-item.done { color: #44FF44; text-decoration: line-through; }
+
+    #hud-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 72px;
+      background: linear-gradient(to top, #111, #1a1a1a);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 20px;
+    }
+
+    .hud-label {
+      color: #888;
+      font-size: 10px;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    #health-container { min-width: 130px; }
+
+    #health-bar {
+      width: 130px; height: 18px;
+      background: #300;
+      border: 2px solid #F00;
+      position: relative;
+    }
+
+    #health-fill {
+      height: 100%;
+      background: linear-gradient(to right, #900, #F00);
+      width: 100%;
+      transition: width 0.15s;
+    }
+
+    #health-text {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      text-align: center;
+      color: #FFF;
+      font-size: 11px;
+      line-height: 18px;
+    }
+
+    #score-container { min-width: 110px; }
+
+    #score-value {
+      color: #FFD700;
+      font-size: 22px;
+      text-shadow: 0 0 8px #FFD700;
+    }
+
+    #propval-container { min-width: 160px; }
+
+    #propval-bar {
+      width: 150px; height: 12px;
+      background: #030;
+      border: 2px solid #0F0;
+    }
+
+    #propval-fill {
+      height: 100%;
+      background: linear-gradient(to right, #0A0, #0F0);
+      width: 100%;
+      transition: width 0.5s;
+    }
+
+    #propval-label-val {
+      color: #0F0;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    #weapon-name {
+      color: #FF6600;
+      font-size: 14px;
+      margin-left: auto;
+    }
+
+    #weapon-canvas {
+      position: absolute;
+      bottom: 72px;
+      right: 0;
+      width: 280px;
+      height: 200px;
+      pointer-events: none;
+    }
+
+    #minimap-canvas {
+      position: absolute;
+      bottom: 82px;
+      left: 12px;
+      width: 110px;
+      height: 110px;
+      border: 2px solid #555;
+      background: rgba(0,0,0,0.8);
+    }
+
+    #pointer-lock-msg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: #FFF;
+      font-size: 18px;
+      background: rgba(0,0,0,0.85);
+      padding: 20px 32px;
+      text-align: center;
+      border: 2px solid #FF6600;
+      display: none;
+    }
+
+    /* ── RESULT SCREEN ─────────────────────────────────────── */
+    #result-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: rgba(0,0,0,0.9);
+    }
+
+    #result-title {
+      font-size: clamp(32px, 7vw, 72px);
+      text-shadow: 4px 4px 0 currentColor;
+      letter-spacing: 4px;
+    }
+
+    #result-title.win  { color: #44FF44; }
+    #result-title.fail { color: #FF2200; }
+
+    #result-subtitle {
+      color: #CCC;
+      font-size: clamp(13px, 2vw, 18px);
+      text-align: center;
+      max-width: 500px;
+    }
+
+    #result-score {
+      color: #FFD700;
+      font-size: clamp(18px, 3vw, 28px);
+    }
+
+    #result-continue {
+      color: #FFF;
+      font-size: 16px;
+      animation: blink 1s step-end infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js renders here -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- SMW-style overworld (2D canvas, isolated from Three.js) -->
+  <canvas id="overworld-canvas"></canvas>
+
+  <!-- ── MENU ── -->
+  <div id="menu-overlay">
+    <h1>BACKROADS<br>VIGILANTE</h1>
+    <p class="tagline">
+      They're paving over the holler.<br>
+      They put a rooftop bar next to Big Louie's.<br>
+      Someone has to do something.
+    </p>
+    <p class="press-start">[ PRESS ENTER OR CLICK TO START ]</p>
+    <div class="menu-controls">
+      WASD — Move &nbsp;|&nbsp; Mouse — Look &nbsp;|&nbsp; LMB — Use Weapon<br>
+      1/2/3 — Switch Weapon &nbsp;|&nbsp; ESC — Pause
+    </div>
+  </div>
+
+  <!-- ── HUD (shown during FPS levels) ── -->
+  <div id="hud">
+    <div id="crosshair"></div>
+
+    <div id="objectives">
+      <div class="obj-title">OBJECTIVES</div>
+      <div id="obj-list"></div>
+    </div>
+
+    <div id="pointer-lock-msg">
+      CLICK TO PLAY<br>
+      <span style="font-size:13px;color:#888">ESC to release mouse</span>
+    </div>
+
+    <canvas id="weapon-canvas"></canvas>
+    <canvas id="minimap-canvas"></canvas>
+
+    <div id="hud-bottom">
+      <div id="health-container">
+        <div class="hud-label">HEALTH</div>
+        <div id="health-bar">
+          <div id="health-fill"></div>
+          <div id="health-text">100</div>
+        </div>
+      </div>
+
+      <div id="score-container">
+        <div class="hud-label">SCORE</div>
+        <div id="score-value">0</div>
+      </div>
+
+      <div id="propval-container">
+        <div class="hud-label">PROPERTY VALUE ▼ = GOOD</div>
+        <div id="propval-bar"><div id="propval-fill"></div></div>
+        <div id="propval-label-val">$$$$$</div>
+      </div>
+
+      <div id="weapon-name">LEAF BLOWER</div>
+    </div>
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div id="result-overlay">
+    <div id="result-title">MISSION COMPLETE</div>
+    <div id="result-subtitle"></div>
+    <div id="result-score"></div>
+    <div id="result-continue">[ PRESS ENTER TO CONTINUE ]</div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
