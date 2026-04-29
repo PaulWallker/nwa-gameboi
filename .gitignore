@@ -1,8 +1,0 @@
-node_modules/
-dist/
-qa/
-.chrome-qa-*/
-*.log
-.env
-.env.*
-!.env.example
