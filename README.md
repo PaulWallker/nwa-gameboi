@@ -4,6 +4,17 @@ Browser prototype for a retro 2.5D satirical FPS about reclaiming a fictional No
 
 ## Run
 
+From a fresh clone of the Codex branch:
+
+```powershell
+git clone --branch codex/mainline https://github.com/PaulWallker/nwa-gameboi.git hogback-holdout-codex
+cd hogback-holdout-codex
+npm install
+npm run dev
+```
+
+From the existing local working folder:
+
 ```powershell
 cd I:\Codex\HogbackHoldout
 npm install
@@ -44,3 +55,4 @@ Open:
 
 All project files should stay under `I:\Codex\HogbackHoldout`.
 
+The game does not require API keys or environment variables. Keep any future local credentials in `.env` files; those are ignored by Git.

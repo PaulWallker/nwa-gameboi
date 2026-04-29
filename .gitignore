@@ -3,4 +3,6 @@ dist/
 qa/
 .chrome-qa-*/
 *.log
-
+.env
+.env.*
+!.env.example
