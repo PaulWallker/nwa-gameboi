@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+qa/
+.chrome-qa-*/
+.env
+.env.*
+!.env.example
+gh-login*.log
+vite-dev*.log
 
 # Editor directories and files
 .vscode/*
